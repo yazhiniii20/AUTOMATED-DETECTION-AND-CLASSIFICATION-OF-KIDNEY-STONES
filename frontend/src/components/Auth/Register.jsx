@@ -27,14 +27,18 @@ export default function Register({ setView }) {
             });
 
             if (!response.ok) {
-                const data = await response.json();
+                const data = await response.json().catch(() => ({}));
                 throw new Error(data.detail || 'Registration failed');
             }
 
             alert('Registration successful! Please login.');
             setView('login');
         } catch (err) {
-            setError(err.message);
+            if (err.message === 'Failed to fetch') {
+                setError('Cannot connect to server. Please ensure the backend is running on http://localhost:8000');
+            } else {
+                setError(err.message);
+            }
         }
     };
 

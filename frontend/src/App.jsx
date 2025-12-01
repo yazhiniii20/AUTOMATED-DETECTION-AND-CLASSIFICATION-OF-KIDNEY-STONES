@@ -50,7 +50,7 @@ function App() {
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
               <button
                 className="glass-button"
-                onClick={() => setView('analyze')}
+                onClick={() => setView(token ? 'analyze' : 'login')}
                 style={{ fontSize: '1.1rem', padding: '1rem 2.5rem' }}
               >
                 Start Diagnosis

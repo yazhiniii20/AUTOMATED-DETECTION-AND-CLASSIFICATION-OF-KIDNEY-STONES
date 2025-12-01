@@ -15,10 +15,11 @@ app = FastAPI(title="Kidney Disease Prediction API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://localhost:5173", "http://localhost:5174", "http://127.0.0.1:5173", "http://127.0.0.1:5174"],
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 # Auth Setup
@@ -57,21 +58,31 @@ if not os.path.exists(UPLOAD_DIR):
 
 @app.post("/register")
 def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
-    # Check if user exists
-    if db.query(models.User).filter(models.User.email == user.email).first():
-        raise HTTPException(status_code=400, detail="Email already registered")
-    
-    hashed_pw = auth.get_password_hash(user.password[:72])
-    new_user = models.User(
-        email=user.email,
-        hashed_password=hashed_pw,
-        full_name=user.full_name,
-        age=user.age,
-        gender=user.gender
-    )
-    db.add(new_user)
-    db.commit()
-    return {"message": "User created successfully"}
+    try:
+        # Check if user exists
+        if db.query(models.User).filter(models.User.email == user.email).first():
+            raise HTTPException(status_code=400, detail="Email already registered")
+        
+        print(f"Hashing password for {user.email}...")
+        hashed_pw = auth.get_password_hash(user.password[:72])
+        print("Password hashed successfully")
+        
+        new_user = models.User(
+            email=user.email,
+            hashed_password=hashed_pw,
+            full_name=user.full_name,
+            age=user.age,
+            gender=user.gender
+        )
+        db.add(new_user)
+        db.commit()
+        print("User committed to database")
+        return {"message": "User created successfully"}
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print(f"ERROR IN REGISTER: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/token")
 async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
@@ -156,6 +167,24 @@ async def analyze_image(
     
     result["id"] = db_scan.id
     return result
+
+@app.get("/metrics")
+def get_metrics(db: Session = Depends(get_db)):
+    from sqlalchemy import func
+    
+    total_scans = db.query(models.Scan).count()
+    stones_detected = db.query(models.Scan).filter(models.Scan.stone_present == "Present").count()
+    
+    # Calculate average confidence
+    avg_confidence = 0.0
+    if total_scans > 0:
+        avg_confidence = db.query(func.avg(models.Scan.confidence_score)).scalar() or 0.0
+        
+    return {
+        "total_scans": total_scans,
+        "stones_detected": stones_detected,
+        "accuracy": avg_confidence
+    }
 
 @app.get("/history")
 def get_history(current_user: models.User = Depends(get_current_user), db: Session = Depends(get_db)):

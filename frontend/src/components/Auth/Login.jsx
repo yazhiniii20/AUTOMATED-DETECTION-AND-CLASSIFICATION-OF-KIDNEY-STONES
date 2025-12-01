@@ -20,13 +20,18 @@ export default function Login({ onLogin, setView }) {
             });
 
             if (!response.ok) {
-                throw new Error('Invalid credentials');
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.detail || 'Invalid credentials');
             }
 
             const data = await response.json();
             onLogin(data.access_token);
         } catch (err) {
-            setError(err.message);
+            if (err.message === 'Failed to fetch') {
+                setError('Cannot connect to server. Please ensure the backend is running on http://localhost:8000');
+            } else {
+                setError(err.message);
+            }
         }
     };
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 export default function Profile({ token, onLogout }) {
     const [user, setUser] = useState(null);
+    const [error, setError] = useState(null);
 
     useEffect(() => {
         fetch('http://localhost:8000/users/me', {
@@ -9,11 +10,27 @@ export default function Profile({ token, onLogout }) {
                 'Authorization': `Bearer ${token}`
             }
         })
-            .then(res => res.json())
-            .then(data => setUser(data))
-            .catch(err => console.error(err));
-    }, [token]);
+            .then(res => {
+                if (res.status === 401) {
+                    // Token is invalid or expired
+                    setError('Session expired. Please login again.');
+                    setTimeout(() => onLogout(), 2000);
+                    return null;
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data) {
+                    setUser(data);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                setError('Failed to load profile');
+            });
+    }, [token, onLogout]);
 
+    if (error) return <div className="glass-panel" style={{ padding: '2rem', color: 'var(--error)' }}>{error}</div>;
     if (!user) return <div className="glass-panel" style={{ padding: '2rem' }}>Loading profile...</div>;
 
     return (
@@ -34,7 +51,7 @@ export default function Profile({ token, onLogout }) {
                         fontWeight: 'bold',
                         color: 'white'
                     }}>
-                        {user.full_name.charAt(0)}
+                        {user.full_name?.charAt(0) || 'U'}
                     </div>
                     <div>
                         <h3 style={{ fontSize: '1.8rem', marginBottom: '0.5rem' }}>{user.full_name}</h3>
