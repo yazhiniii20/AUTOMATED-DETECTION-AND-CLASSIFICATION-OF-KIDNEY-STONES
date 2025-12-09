@@ -1,0 +1,6 @@
+.venv/
+.venv_new/
+__pycache__/
+*.pyc
+backend/training/dataset/
+backend/training/temp_dataset/

@@ -21,7 +21,7 @@ export default function ResultsViewer({ result, onReset, token }) {
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `report_${result.id}.pdf`;
+            a.download = `KidneySense.pdf`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -108,17 +108,23 @@ export default function ResultsViewer({ result, onReset, token }) {
                 <div className="glass-panel" style={{ padding: '2rem' }}>
                     <h3 style={{ marginBottom: '1.5rem' }}>Diagnostic Report</h3>
 
+                    {/* Diagnosis - Always show this prominently */}
+                    <div style={{ background: 'rgba(99, 102, 241, 0.15)', padding: '1.5rem', borderRadius: '0.75rem', marginBottom: '2rem', border: '2px solid var(--primary)' }}>
+                        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '0.5rem' }}>Diagnosis</p>
+                        <p style={{ fontSize: '1.8rem', fontWeight: 'bold', color: 'var(--primary)' }}>{result.diagnosis || 'Unknown'}</p>
+                    </div>
+
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '2rem' }}>
                         <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1rem', borderRadius: '0.5rem' }}>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Severity</p>
-                            <p style={{ fontSize: '1.2rem', fontWeight: 'bold', color: result.details?.severity === 'Severe' ? 'var(--error)' : 'var(--warning)' }}>
+                            <p style={{ fontSize: '1.2rem', fontWeight: 'bold', color: result.details?.severity === 'Severe' ? 'var(--error)' : result.details?.severity === 'Moderate' ? 'var(--warning)' : 'var(--success)' }}>
                                 {result.details?.severity || 'N/A'}
                             </p>
                         </div>
                         <div style={{ background: 'rgba(255,255,255,0.05)', padding: '1rem', borderRadius: '0.5rem' }}>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Recurrence Risk</p>
                             <p style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>
-                                {result.details?.risk_score ? (result.details.risk_score * 100).toFixed(0) + '%' : 'N/A'}
+                                {result.details?.risk_score !== undefined ? (result.details.risk_score * 100).toFixed(0) + '%' : 'N/A'}
                             </p>
                         </div>
                     </div>
@@ -143,19 +149,26 @@ export default function ResultsViewer({ result, onReset, token }) {
                             <div style={{ height: '1px', background: 'var(--glass-border)', margin: '2rem 0' }}></div>
                             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                                 <div>
-                                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Stone Type</p>
-                                    <p style={{ fontSize: '1.1rem', fontWeight: '600' }}>{result.details.type}</p>
-                                </div>
-                                <div>
                                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Size Category</p>
                                     <p style={{ fontSize: '1.1rem', fontWeight: '600' }}>{result.details.size}</p>
                                 </div>
-                                <div style={{ gridColumn: 'span 2' }}>
+                                <div>
                                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Location</p>
                                     <p style={{ fontSize: '1.1rem', fontWeight: '600' }}>{result.details.location}</p>
                                 </div>
                             </div>
                         </>
+                    )}
+
+                    {result.recommendations && result.recommendations.length > 0 && (
+                        <div style={{ marginTop: '2rem' }}>
+                            <h4 style={{ marginBottom: '1rem' }}>Recommendations</h4>
+                            <ul style={{ paddingLeft: '1.5rem', color: 'var(--text-light)' }}>
+                                {result.recommendations.map((rec, index) => (
+                                    <li key={index} style={{ marginBottom: '0.5rem' }}>{rec}</li>
+                                ))}
+                            </ul>
+                        </div>
                     )}
                 </div>
             </div>

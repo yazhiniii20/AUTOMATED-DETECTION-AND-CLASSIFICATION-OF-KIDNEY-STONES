@@ -121,43 +121,55 @@ async def analyze_image(
     with open(file_location, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     
-    # Run ML Inference
-    is_present, confidence = ml_engine.ml_engine.predict_stone_presence(file_location)
+    # Run ML Inference - Get diagnosis from the new kidney_model.keras
+    diagnosis, confidence = ml_engine.ml_engine.predict_diagnosis(file_location)
+    is_present = diagnosis != "Normal"
+    
+    # Get recommendations based on diagnosis
+    recommendations = ml_engine.ml_engine.get_recommendations(diagnosis)
+    
+    # Get details for ALL diagnoses (including Normal)
+    details = ml_engine.ml_engine.classify_stone_details(file_location, diagnosis)
     
     scan_data = {
         "user_id": current_user.id,
         "image_path": file_location,
         "stone_present": "Present" if is_present else "Absent",
-        "confidence_score": confidence
+        "confidence_score": confidence,
+        "stone_type": details["type"],
+        "stone_size": details["size"],
+        "stone_location": details["location"],
+        "severity": details["severity"],
+        "risk_score": details["risk_score"]
     }
     
     result = {
         "stone_present": is_present,
         "confidence": confidence,
-        "file_path": file_location
+        "file_path": file_location,
+        "diagnosis": diagnosis,
+        "recommendations": recommendations,
+        "details": details
     }
     
     if is_present:
+        # Generate segmentation and heatmap only for abnormal cases
         segmentation = ml_engine.ml_engine.segment_stone(file_location)
-        details = ml_engine.ml_engine.classify_stone_details(file_location)
         
         # Generate Heatmap
         heatmap_path = f"{file_location}_heatmap.png"
         ml_engine.ml_engine.generate_heatmap(file_location, heatmap_path)
         
-        scan_data.update({
-            "stone_type": details["type"],
-            "stone_size": details["size"],
-            "stone_location": details["location"],
-            "severity": details["severity"],
-            "risk_score": details["risk_score"],
-            "heatmap_path": heatmap_path
-        })
+        # Generate Segmentation Image
+        segmentation_path = f"{file_location}_segmentation.png"
+        ml_engine.ml_engine.generate_segmentation_image(file_location, segmentation, segmentation_path)
+        
+        scan_data["heatmap_path"] = heatmap_path
         
         result.update({
             "segmentation": segmentation,
-            "details": details,
-            "heatmap_path": heatmap_path
+            "heatmap_path": heatmap_path,
+            "segmentation_path": segmentation_path
         })
         
     db_scan = models.Scan(**scan_data)
@@ -200,7 +212,7 @@ def get_report(scan_id: int, current_user: models.User = Depends(get_current_use
     report_path = f"{UPLOAD_DIR}/report_{scan_id}.pdf"
     report_generator.generate_report(scan, current_user, report_path)
     
-    return FileResponse(report_path, media_type='application/pdf', filename=f"report_{scan_id}.pdf")
+    return FileResponse(report_path, media_type='application/pdf', filename="KidneySense.pdf")
 
 # Serve static files (images)
 from fastapi.staticfiles import StaticFiles

@@ -1,0 +1,24 @@
+Image: 1764783219.053906_Tumor- (928).jpg
+Raw Predictions: [3.7501549e-09 9.9999952e-01 4.8784813e-07 3.9100976e-09]
+Argmax Index: 1
+Mapped Diagnosis: Tumor
+Current Mapping: {0: 'Cyst', 1: 'Tumor', 2: 'Stone', 3: 'Normal'}
+------------------------------
+Image: 1764783239.131265_Stone- (965).jpg
+Raw Predictions: [1.5630980e-09 1.0000000e+00 3.4589416e-08 1.0924777e-10]
+Argmax Index: 1
+Mapped Diagnosis: Tumor
+Current Mapping: {0: 'Cyst', 1: 'Tumor', 2: 'Stone', 3: 'Normal'}
+------------------------------
+Image: 1764783273.95148_Normal- (1157).jpg
+Raw Predictions: [1.1648012e-08 9.9999714e-01 2.8715267e-06 2.0885180e-08]
+Argmax Index: 1
+Mapped Diagnosis: Tumor
+Current Mapping: {0: 'Cyst', 1: 'Tumor', 2: 'Stone', 3: 'Normal'}
+------------------------------
+Image: 1764783285.306743_Cyst- (864).jpg
+Raw Predictions: [3.9881898e-09 9.9999917e-01 7.8779908e-07 6.5772063e-09]
+Argmax Index: 1
+Mapped Diagnosis: Tumor
+Current Mapping: {0: 'Cyst', 1: 'Tumor', 2: 'Stone', 3: 'Normal'}
+------------------------------
